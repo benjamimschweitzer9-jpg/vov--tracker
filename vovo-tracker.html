@@ -136,12 +136,6 @@
       font-size: 4.5rem;
       font-weight: 900;
       line-height: 1;
-      transition: all 0.4s ease;
-    }
-
-    .distance-value.bump {
-      transform: scale(1.08);
-      color: var(--accent);
     }
 
     .distance-unit {
@@ -445,20 +439,18 @@
   function updateDistance(km) {
     const el = document.getElementById('distDisplay');
 
-    // formata: abaixo de 1km mostra em metros
-    if (km < 1) {
-      el.textContent = (km * 1000).toFixed(0);
+    // tolerância: menos de 15 metros = em casa = 0
+    const metros = km * 1000;
+    if (metros < 15) {
+      el.textContent = '0';
+      document.querySelector('.distance-unit').textContent = 'quilômetros';
+    } else if (km < 1) {
+      el.textContent = metros.toFixed(0);
       document.querySelector('.distance-unit').textContent = 'metros';
     } else {
       el.textContent = km.toFixed(2);
       document.querySelector('.distance-unit').textContent = 'quilômetros';
     }
-
-    // animação bump
-    el.classList.remove('bump');
-    void el.offsetWidth;
-    el.classList.add('bump');
-    setTimeout(() => el.classList.remove('bump'), 400);
 
     lastDistKm = km;
   }
@@ -526,7 +518,7 @@
         setStatus('erro GPS', '#c0392b');
         addLog('⚠ Erro GPS: ' + err.message, now());
       },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
     );
   }
 
